@@ -1,0 +1,13 @@
+{
+  "name": "studio-ledger-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free invoice snapshot for small creative studios.",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check app.js && node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

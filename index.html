@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A focused invoice dashboard for small creative studios.">
+    <title>Studio Ledger</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#dashboard">Skip to dashboard</a>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Studio Ledger home">
+        <span class="brand-mark" aria-hidden="true">SL</span>
+        <span>Studio Ledger</span>
+      </a>
+      <p class="period" aria-label="Reporting period">November 2026</p>
+    </header>
+
+    <main id="dashboard">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Cash flow, without the clutter</p>
+          <h1 id="page-title">Know what the studio earned—and what is still on the way.</h1>
+        </div>
+        <p class="hero-copy">A calm, practical view of invoices across active client work.</p>
+      </section>
+
+      <section class="metrics" aria-label="Invoice summary">
+        <article class="metric-card metric-card--ink">
+          <p>Billed</p>
+          <strong id="billed-total">—</strong>
+          <span>Across all listed work</span>
+        </article>
+        <article class="metric-card">
+          <p>Collected</p>
+          <strong id="collected-total">—</strong>
+          <span id="collection-note">Payments received</span>
+        </article>
+        <article class="metric-card">
+          <p>Outstanding</p>
+          <strong id="outstanding-total">—</strong>
+          <span>Open invoice balance</span>
+        </article>
+        <article class="metric-card metric-card--alert">
+          <p>Overdue</p>
+          <strong id="overdue-total">—</strong>
+          <span>Needs a follow-up</span>
+        </article>
+      </section>
+
+      <section class="ledger" aria-labelledby="ledger-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Invoice ledger</p>
+            <h2 id="ledger-title">Recent client work</h2>
+          </div>
+          <p id="invoice-count" class="count" aria-live="polite"></p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Studio invoices, clients, projects, due dates, and balances</caption>
+            <thead>
+              <tr>
+                <th scope="col">Invoice</th>
+                <th scope="col">Client &amp; project</th>
+                <th scope="col">Due</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="number">Balance</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Sample data · Built for focused weekly reviews.</p>
+    </footer>
+  </body>
+</html>
