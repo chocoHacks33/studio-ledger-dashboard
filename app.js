@@ -47,6 +47,48 @@ function statusFor(invoice, today) {
   return isOverdue(invoice, today) ? "Overdue" : invoice.status;
 }
 
+function dateStringDayNumber(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  return Date.UTC(year, month - 1, day) / 86400000;
+}
+
+function localDayNumber(date) {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+}
+
+function daysUntil(dateString, today = new Date()) {
+  return dateStringDayNumber(dateString) - localDayNumber(today);
+}
+
+function upcomingInvoices(invoices, today = new Date(), windowDays = 45) {
+  return invoices
+    .filter((invoice) => invoice.amount > invoice.paid)
+    .map((invoice) => ({ ...invoice, daysRemaining: daysUntil(invoice.dueDate, today) }))
+    .filter((invoice) => invoice.daysRemaining >= 0 && invoice.daysRemaining <= windowDays)
+    .sort((first, second) => first.daysRemaining - second.daysRemaining || first.id.localeCompare(second.id));
+}
+
+function deadlineText(daysRemaining) {
+  if (daysRemaining === 0) return "today";
+  if (daysRemaining === 1) return "tomorrow";
+  return `in ${daysRemaining} days`;
+}
+
+function renderDuePlanner(invoices = invoiceData, today = new Date()) {
+  const dueItems = document.querySelector("#due-items");
+  const upcoming = upcomingInvoices(invoices, today);
+  dueItems.innerHTML = upcoming.length === 0
+    ? '<li class="due-empty">No open invoices are due in the next 45 days.</li>'
+    : upcoming.map((invoice) => `
+      <li>
+        <span>
+          <strong>${escapeHtml(invoice.id)}</strong>
+          <small>${escapeHtml(invoice.client)}</small>
+        </span>
+        <span class="due-when">Due ${deadlineText(invoice.daysRemaining)}</span>
+      </li>`).join("");
+}
+
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
@@ -77,7 +119,10 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => renderDashboard());
+  document.addEventListener("DOMContentLoaded", () => {
+    renderDashboard();
+    renderDuePlanner();
+  });
 }
 
 if (typeof module !== "undefined") {
@@ -87,6 +132,9 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
-    statusFor
+    statusFor,
+    daysUntil,
+    upcomingInvoices,
+    deadlineText
   };
 }

@@ -193,6 +193,66 @@ h1 {
   background: var(--accent-soft);
 }
 
+.due-planner {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1.4fr);
+  gap: 2rem;
+  margin-top: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.due-planner h2 {
+  margin-bottom: 0.45rem;
+}
+
+.due-planner p:not(.eyebrow) {
+  max-width: 32ch;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.due-items {
+  display: grid;
+  gap: 0.65rem;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.due-items li {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.due-items li:last-child {
+  border-bottom: 0;
+}
+
+.due-items small {
+  display: block;
+  color: var(--muted);
+}
+
+.due-when {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.due-empty {
+  color: var(--muted);
+}
+
 .ledger {
   margin-block: 3.5rem 2rem;
   padding: clamp(1.25rem, 3vw, 2rem);
@@ -311,6 +371,10 @@ footer {
 
   .metrics {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .due-planner {
+    grid-template-columns: 1fr;
   }
 }
 
