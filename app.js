@@ -7,6 +7,9 @@ const invoiceData = Object.freeze([
   { id: "INV-109", client: "Harbor Arts", project: "New season identity", dueDate: "2027-01-08", amount: 7500, paid: 0, status: "Draft" }
 ]);
 
+const REVENUE_TARGET_KEY = "studio-ledger.revenue-target";
+const DEFAULT_REVENUE_TARGET = 30000;
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-SG", {
     style: "currency",
@@ -47,6 +50,43 @@ function statusFor(invoice, today) {
   return isOverdue(invoice, today) ? "Overdue" : invoice.status;
 }
 
+function normalizeRevenueTarget(value, fallback = DEFAULT_REVENUE_TARGET) {
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= 1000 ? Math.round(amount) : fallback;
+}
+
+function revenueTargetProgress(billed, target) {
+  const safeTarget = normalizeRevenueTarget(target);
+  return Math.min(Math.round((Math.max(Number(billed), 0) / safeTarget) * 100), 100);
+}
+
+function loadRevenueTarget(storage) {
+  try {
+    return normalizeRevenueTarget(storage.getItem(REVENUE_TARGET_KEY));
+  } catch {
+    return DEFAULT_REVENUE_TARGET;
+  }
+}
+
+function saveRevenueTarget(storage, target) {
+  const normalized = normalizeRevenueTarget(target);
+  try {
+    storage.setItem(REVENUE_TARGET_KEY, String(normalized));
+  } catch {
+    // The dashboard still works when storage is unavailable.
+  }
+  return normalized;
+}
+
+function renderRevenueTarget(target, billed) {
+  const progress = revenueTargetProgress(billed, target);
+  document.querySelector("#target-amount").value = target;
+  document.querySelector("#target-progress").value = progress;
+  document.querySelector("#target-progress").textContent = `${progress}%`;
+  document.querySelector("#target-summary").textContent =
+    `${formatCurrency(billed)} of ${formatCurrency(target)} billed · ${progress}% complete`;
+}
+
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
@@ -77,7 +117,20 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => renderDashboard());
+  document.addEventListener("DOMContentLoaded", () => {
+    const summary = summarizeInvoices(invoiceData);
+    const targetForm = document.querySelector("#target-form");
+    let target = loadRevenueTarget(window.localStorage);
+
+    renderDashboard();
+    renderRevenueTarget(target, summary.billed);
+
+    targetForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      target = saveRevenueTarget(window.localStorage, document.querySelector("#target-amount").value);
+      renderRevenueTarget(target, summary.billed);
+    });
+  });
 }
 
 if (typeof module !== "undefined") {
@@ -87,6 +140,12 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
-    statusFor
+    statusFor,
+    normalizeRevenueTarget,
+    revenueTargetProgress,
+    loadRevenueTarget,
+    saveRevenueTarget,
+    REVENUE_TARGET_KEY,
+    DEFAULT_REVENUE_TARGET
   };
 }

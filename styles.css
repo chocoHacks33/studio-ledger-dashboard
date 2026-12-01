@@ -193,6 +193,66 @@ h1 {
   background: var(--accent-soft);
 }
 
+.revenue-target {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.65fr);
+  gap: 2rem;
+  align-items: end;
+  margin-top: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 1rem;
+  background: var(--ink);
+  color: white;
+}
+
+.revenue-target h2 {
+  margin-bottom: 0.35rem;
+}
+
+.revenue-target p:not(.eyebrow) {
+  margin-bottom: 0.75rem;
+  color: #c6cfca;
+}
+
+.revenue-target progress {
+  width: 100%;
+  height: 0.65rem;
+  accent-color: var(--accent);
+}
+
+.revenue-target form label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #c6cfca;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.revenue-target form div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.revenue-target input,
+.revenue-target button {
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+}
+
+.revenue-target input {
+  width: 100%;
+}
+
+.revenue-target button {
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
 .ledger {
   margin-block: 3.5rem 2rem;
   padding: clamp(1.25rem, 3vw, 2rem);
@@ -312,6 +372,10 @@ footer {
   .metrics {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .revenue-target {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 540px) {
@@ -331,6 +395,11 @@ footer {
 
   .period {
     display: none;
+  }
+
+  .revenue-target form div {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   th,

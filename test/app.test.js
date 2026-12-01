@@ -9,7 +9,13 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  normalizeRevenueTarget,
+  revenueTargetProgress,
+  loadRevenueTarget,
+  saveRevenueTarget,
+  REVENUE_TARGET_KEY,
+  DEFAULT_REVENUE_TARGET
 } = require("../app.js");
 
 test("summarizes billed, collected, and outstanding values", () => {
@@ -45,9 +51,27 @@ test("overdue presentation overrides the stored sent state", () => {
   assert.equal(statusFor(invoice, new Date("2026-11-30T12:00:00")), "Overdue");
 });
 
+test("revenue target progress is capped and invalid targets fall back safely", () => {
+  assert.equal(revenueTargetProgress(15000, 30000), 50);
+  assert.equal(revenueTargetProgress(35000, 30000), 100);
+  assert.equal(normalizeRevenueTarget("not-a-number"), DEFAULT_REVENUE_TARGET);
+});
+
+test("revenue targets load and save through the supplied storage", () => {
+  const values = new Map([[REVENUE_TARGET_KEY, "42000"]]);
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  assert.equal(loadRevenueTarget(storage), 42000);
+  assert.equal(saveRevenueTarget(storage, "36500"), 36500);
+  assert.equal(values.get(REVENUE_TARGET_KEY), "36500");
+});
+
 test("page includes the summary and labelled invoice table hooks", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /id="billed-total"/);
   assert.match(html, /id="invoice-rows"/);
+  assert.match(html, /id="target-progress"/);
   assert.match(html, /<caption class="sr-only">/);
 });

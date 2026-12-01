@@ -5,6 +5,7 @@ Studio Ledger is a compact, dependency-free dashboard for a small creative busin
 ## Features
 
 - Four live invoice metrics derived from one ledger
+- A persistent billed-revenue target with accessible progress feedback
 - Clear project, client, due-date, and payment-state rows
 - Responsive table treatment for narrow screens
 - Semantic markup and visible keyboard focus styles
