@@ -9,7 +9,10 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  daysUntil,
+  upcomingInvoices,
+  deadlineText
 } = require("../app.js");
 
 test("summarizes billed, collected, and outstanding values", () => {
@@ -45,9 +48,23 @@ test("overdue presentation overrides the stored sent state", () => {
   assert.equal(statusFor(invoice, new Date("2026-11-30T12:00:00")), "Overdue");
 });
 
+test("calendar countdowns are stable across times of day", () => {
+  assert.equal(daysUntil("2026-12-04", new Date("2026-11-30T23:45:00")), 4);
+  assert.equal(deadlineText(0), "today");
+  assert.equal(deadlineText(1), "tomorrow");
+  assert.equal(deadlineText(8), "in 8 days");
+});
+
+test("upcoming planner includes only open invoices inside the window", () => {
+  const upcoming = upcomingInvoices(invoiceData, new Date("2026-11-30T12:00:00"), 20);
+  assert.deepEqual(upcoming.map((invoice) => invoice.id), ["INV-106", "INV-107", "INV-108"]);
+  assert.deepEqual(upcoming.map((invoice) => invoice.daysRemaining), [4, 12, 19]);
+});
+
 test("page includes the summary and labelled invoice table hooks", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /id="billed-total"/);
   assert.match(html, /id="invoice-rows"/);
+  assert.match(html, /id="due-items"/);
   assert.match(html, /<caption class="sr-only">/);
 });
