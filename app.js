@@ -47,6 +47,46 @@ function statusFor(invoice, today) {
   return isOverdue(invoice, today) ? "Overdue" : invoice.status;
 }
 
+function summarizeClients(invoices) {
+  const clients = new Map();
+  invoices.forEach((invoice) => {
+    const current = clients.get(invoice.client) ?? { client: invoice.client, billed: 0, collected: 0, outstanding: 0 };
+    current.billed += invoice.amount;
+    current.collected += invoice.paid;
+    current.outstanding += Math.max(invoice.amount - invoice.paid, 0);
+    clients.set(invoice.client, current);
+  });
+  return [...clients.values()]
+    .sort((first, second) => second.billed - first.billed || first.client.localeCompare(second.client));
+}
+
+function billedShare(billed, totalBilled) {
+  return totalBilled === 0 ? 0 : Math.round((billed / totalBilled) * 100);
+}
+
+function renderClientInsights(invoices = invoiceData) {
+  const clients = summarizeClients(invoices);
+  const totalBilled = clients.reduce((total, client) => total + client.billed, 0);
+  const topClient = clients[0];
+  document.querySelector("#top-client-summary").textContent = topClient
+    ? `${topClient.client} is the largest client at ${billedShare(topClient.billed, totalBilled)}% of billed revenue.`
+    : "No client revenue is available yet.";
+  document.querySelector("#client-breakdown").innerHTML = clients.map((client) => {
+    const share = billedShare(client.billed, totalBilled);
+    return `
+      <li>
+        <span>
+          <strong>${escapeHtml(client.client)}</strong>
+          <small>${formatCurrency(client.billed)} billed · ${formatCurrency(client.outstanding)} open</small>
+        </span>
+        <span class="share">
+          <span aria-hidden="true" style="--share: ${share}%"></span>
+          <span>${share}%</span>
+        </span>
+      </li>`;
+  }).join("");
+}
+
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
@@ -77,7 +117,10 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => renderDashboard());
+  document.addEventListener("DOMContentLoaded", () => {
+    renderDashboard();
+    renderClientInsights();
+  });
 }
 
 if (typeof module !== "undefined") {
@@ -87,6 +130,8 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
-    statusFor
+    statusFor,
+    summarizeClients,
+    billedShare
   };
 }

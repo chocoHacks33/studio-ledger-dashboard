@@ -9,7 +9,9 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  summarizeClients,
+  billedShare
 } = require("../app.js");
 
 test("summarizes billed, collected, and outstanding values", () => {
@@ -45,9 +47,31 @@ test("overdue presentation overrides the stored sent state", () => {
   assert.equal(statusFor(invoice, new Date("2026-11-30T12:00:00")), "Overdue");
 });
 
+test("client summaries aggregate invoice value and sort by billed revenue", () => {
+  const clients = summarizeClients(invoiceData);
+  assert.deepEqual(clients.map((client) => client.client), [
+    "Juniper Labs",
+    "Harbor Arts",
+    "Northstar Cafe",
+    "Luma House"
+  ]);
+  assert.deepEqual(clients[0], {
+    client: "Juniper Labs",
+    billed: 9200,
+    collected: 6800,
+    outstanding: 2400
+  });
+});
+
+test("billed share handles both real and empty totals", () => {
+  assert.equal(billedShare(9200, 27800), 33);
+  assert.equal(billedShare(0, 0), 0);
+});
+
 test("page includes the summary and labelled invoice table hooks", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /id="billed-total"/);
   assert.match(html, /id="invoice-rows"/);
+  assert.match(html, /id="client-breakdown"/);
   assert.match(html, /<caption class="sr-only">/);
 });
