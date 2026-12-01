@@ -222,6 +222,31 @@ h2 {
   font-size: 0.85rem;
 }
 
+.ledger-actions {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.ledger-actions .count {
+  margin: 0;
+}
+
+.ledger-actions button {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--ink);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.ledger-actions button:hover {
+  background: var(--ink);
+  color: white;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -331,6 +356,12 @@ footer {
 
   .period {
     display: none;
+  }
+
+  .section-heading,
+  .ledger-actions {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   th,
