@@ -8,6 +8,8 @@ const {
   formatCurrency,
   isOverdue,
   summarizeInvoices,
+  getClients,
+  filterInvoicesByClient,
   escapeHtml,
   statusFor
 } = require("../app.js");
@@ -32,6 +34,23 @@ test("an empty ledger returns zero totals", () => {
   assert.deepEqual(summarizeInvoices([]), { billed: 0, collected: 0, outstanding: 0, overdue: 0 });
 });
 
+test("client choices are unique and alphabetized", () => {
+  assert.deepEqual(getClients(invoiceData), ["Harbor Arts", "Juniper Labs", "Luma House", "Northstar Cafe"]);
+});
+
+test("client filtering returns only matching work without mutating the ledger", () => {
+  const filtered = filterInvoicesByClient(invoiceData, "Juniper Labs");
+  assert.equal(filtered.length, 2);
+  assert.ok(filtered.every((invoice) => invoice.client === "Juniper Labs"));
+  assert.equal(invoiceData.length, 6);
+});
+
+test("the all-clients choice returns a safe copy", () => {
+  const filtered = filterInvoicesByClient(invoiceData, "all");
+  assert.deepEqual(filtered, invoiceData);
+  assert.notEqual(filtered, invoiceData);
+});
+
 test("currency uses Singapore dollars without unnecessary decimals", () => {
   assert.match(formatCurrency(2400), /\$2,400/);
 });
@@ -49,5 +68,6 @@ test("page includes the summary and labelled invoice table hooks", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /id="billed-total"/);
   assert.match(html, /id="invoice-rows"/);
+  assert.match(html, /id="client-filter"/);
   assert.match(html, /<caption class="sr-only">/);
 });

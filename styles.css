@@ -222,6 +222,31 @@ h2 {
   font-size: 0.85rem;
 }
 
+.ledger-controls {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.ledger-controls label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ledger-controls select {
+  min-width: 10rem;
+  padding: 0.55rem 2rem 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: white;
+  color: var(--ink);
+}
+
+.ledger-controls .count {
+  margin: 0 0 0 0.25rem;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -331,6 +356,20 @@ footer {
 
   .period {
     display: none;
+  }
+
+  .section-heading,
+  .ledger-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ledger-controls select {
+    width: 100%;
+  }
+
+  .ledger-controls .count {
+    margin-left: 0;
   }
 
   th,

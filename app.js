@@ -34,6 +34,16 @@ function summarizeInvoices(invoices, today = new Date()) {
   }, { billed: 0, collected: 0, outstanding: 0, overdue: 0 });
 }
 
+function getClients(invoices) {
+  return [...new Set(invoices.map((invoice) => invoice.client))]
+    .sort((first, second) => first.localeCompare(second));
+}
+
+function filterInvoicesByClient(invoices, client) {
+  if (!client || client === "all") return [...invoices];
+  return invoices.filter((invoice) => invoice.client === client);
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -77,7 +87,21 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => renderDashboard());
+  document.addEventListener("DOMContentLoaded", () => {
+    const clientFilter = document.querySelector("#client-filter");
+    getClients(invoiceData).forEach((client) => {
+      const option = document.createElement("option");
+      option.value = client;
+      option.textContent = client;
+      clientFilter.append(option);
+    });
+
+    clientFilter.addEventListener("change", () => {
+      renderDashboard(filterInvoicesByClient(invoiceData, clientFilter.value));
+    });
+
+    renderDashboard();
+  });
 }
 
 if (typeof module !== "undefined") {
@@ -86,6 +110,8 @@ if (typeof module !== "undefined") {
     formatCurrency,
     isOverdue,
     summarizeInvoices,
+    getClients,
+    filterInvoicesByClient,
     escapeHtml,
     statusFor
   };
