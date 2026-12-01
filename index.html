@@ -50,6 +50,22 @@
         </article>
       </section>
 
+      <section class="revenue-target" aria-labelledby="target-title">
+        <div>
+          <p class="eyebrow">Revenue target</p>
+          <h2 id="target-title">Track billed work</h2>
+          <p id="target-summary" aria-live="polite"></p>
+          <progress id="target-progress" max="100" value="0">0%</progress>
+        </div>
+        <form id="target-form">
+          <label for="target-amount">Target amount (SGD)</label>
+          <div>
+            <input id="target-amount" name="target" type="number" min="1000" step="500" required>
+            <button type="submit">Update target</button>
+          </div>
+        </form>
+      </section>
+
       <section class="ledger" aria-labelledby="ledger-title">
         <div class="section-heading">
           <div>
