@@ -9,7 +9,9 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  csvCell,
+  invoicesToCsv
 } = require("../app.js");
 
 test("summarizes billed, collected, and outstanding values", () => {
@@ -45,9 +47,23 @@ test("overdue presentation overrides the stored sent state", () => {
   assert.equal(statusFor(invoice, new Date("2026-11-30T12:00:00")), "Overdue");
 });
 
+test("CSV cells escape quotes and neutralize spreadsheet formulas", () => {
+  assert.equal(csvCell('North "Studio"'), '"North ""Studio"""');
+  assert.equal(csvCell("=2+2"), '"\'=2+2"');
+  assert.equal(csvCell("-10"), '"\'-10"');
+});
+
+test("invoice export includes status and calculated balances", () => {
+  const csv = invoicesToCsv([invoiceData[1]], new Date("2026-11-30T12:00:00"));
+  assert.match(csv, /"Invoice","Client","Project"/);
+  assert.match(csv, /"INV-105","Northstar Cafe"/);
+  assert.match(csv, /"Overdue","5200","2600","2600"/);
+});
+
 test("page includes the summary and labelled invoice table hooks", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /id="billed-total"/);
   assert.match(html, /id="invoice-rows"/);
+  assert.match(html, /id="download-invoices"/);
   assert.match(html, /<caption class="sr-only">/);
 });

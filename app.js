@@ -47,6 +47,37 @@ function statusFor(invoice, today) {
   return isOverdue(invoice, today) ? "Overdue" : invoice.status;
 }
 
+function csvCell(value) {
+  const text = String(value ?? "");
+  const protectedText = /^[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${protectedText.replaceAll('"', '""')}"`;
+}
+
+function invoicesToCsv(invoices, today = new Date()) {
+  const headers = ["Invoice", "Client", "Project", "Due date", "Status", "Amount", "Paid", "Balance"];
+  const rows = invoices.map((invoice) => [
+    invoice.id,
+    invoice.client,
+    invoice.project,
+    invoice.dueDate,
+    statusFor(invoice, today),
+    invoice.amount,
+    invoice.paid,
+    Math.max(invoice.amount - invoice.paid, 0)
+  ]);
+  return [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+}
+
+function downloadInvoiceCsv(invoices = invoiceData) {
+  const blob = new Blob([invoicesToCsv(invoices)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "studio-ledger-invoices.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
@@ -77,7 +108,11 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => renderDashboard());
+  document.addEventListener("DOMContentLoaded", () => {
+    renderDashboard();
+    document.querySelector("#download-invoices")
+      .addEventListener("click", () => downloadInvoiceCsv());
+  });
 }
 
 if (typeof module !== "undefined") {
@@ -87,6 +122,8 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
-    statusFor
+    statusFor,
+    csvCell,
+    invoicesToCsv
   };
 }
