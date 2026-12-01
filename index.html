@@ -56,7 +56,13 @@
             <p class="eyebrow">Invoice ledger</p>
             <h2 id="ledger-title">Recent client work</h2>
           </div>
-          <p id="invoice-count" class="count" aria-live="polite"></p>
+          <div class="ledger-controls">
+            <label for="client-filter">Client</label>
+            <select id="client-filter">
+              <option value="all">All clients</option>
+            </select>
+            <p id="invoice-count" class="count" aria-live="polite"></p>
+          </div>
         </div>
 
         <div class="table-wrap">
