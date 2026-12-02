@@ -47,6 +47,38 @@ function statusFor(invoice, today) {
   return isOverdue(invoice, today) ? "Overdue" : invoice.status;
 }
 
+function calculatePaymentProgress(invoice) {
+  if (invoice.amount <= 0) return 100;
+  return Math.min(100, Math.max(0, Math.round((invoice.paid / invoice.amount) * 100)));
+}
+
+function createInvoiceRow(invoice, today = new Date()) {
+  const status = statusFor(invoice, today);
+  const statusClass = status.toLowerCase().replaceAll(" ", "-");
+  const balance = Math.max(invoice.amount - invoice.paid, 0);
+  const paymentProgress = calculatePaymentProgress(invoice);
+  const progressLabel = `${invoice.client} ${invoice.id} payment progress`;
+  return `
+    <tr>
+      <td><strong>${escapeHtml(invoice.id)}</strong></td>
+      <td>
+        <span class="client">${escapeHtml(invoice.client)}</span>
+        <span class="project">${escapeHtml(invoice.project)}</span>
+      </td>
+      <td><time class="due-date" datetime="${invoice.dueDate}">${localDate(invoice.dueDate).toLocaleDateString("en-SG", { day: "numeric", month: "short" })}</time></td>
+      <td><span class="status status--${statusClass}">${status}</span></td>
+      <td>
+        <span class="payment-progress">
+          <span class="payment-progress__track" role="progressbar" aria-label="${escapeHtml(progressLabel)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${paymentProgress}">
+            <span class="payment-progress__fill" style="width: ${paymentProgress}%"></span>
+          </span>
+          <span aria-hidden="true">${paymentProgress}%</span>
+        </span>
+      </td>
+      <td class="number">${formatCurrency(balance)}</td>
+    </tr>`;
+}
+
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
@@ -58,22 +90,7 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
   document.querySelector("#collection-note").textContent = `${collectionRate}% of billed revenue`;
   document.querySelector("#invoice-count").textContent = `${invoices.length} invoices`;
 
-  document.querySelector("#invoice-rows").innerHTML = invoices.map((invoice) => {
-    const status = statusFor(invoice, today);
-    const statusClass = status.toLowerCase().replaceAll(" ", "-");
-    const balance = Math.max(invoice.amount - invoice.paid, 0);
-    return `
-      <tr>
-        <td><strong>${escapeHtml(invoice.id)}</strong></td>
-        <td>
-          <span class="client">${escapeHtml(invoice.client)}</span>
-          <span class="project">${escapeHtml(invoice.project)}</span>
-        </td>
-        <td><time class="due-date" datetime="${invoice.dueDate}">${localDate(invoice.dueDate).toLocaleDateString("en-SG", { day: "numeric", month: "short" })}</time></td>
-        <td><span class="status status--${statusClass}">${status}</span></td>
-        <td class="number">${formatCurrency(balance)}</td>
-      </tr>`;
-  }).join("");
+  document.querySelector("#invoice-rows").innerHTML = invoices.map((invoice) => createInvoiceRow(invoice, today)).join("");
 }
 
 if (typeof document !== "undefined") {
@@ -87,6 +104,8 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
-    statusFor
+    statusFor,
+    calculatePaymentProgress,
+    createInvoiceRow
   };
 }

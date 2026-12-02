@@ -9,8 +9,27 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  calculatePaymentProgress,
+  createInvoiceRow
 } = require("../app.js");
+
+test("calculates bounded invoice payment progress", () => {
+  assert.equal(calculatePaymentProgress(invoiceData[0]), 100);
+  assert.equal(calculatePaymentProgress(invoiceData[1]), 50);
+  assert.equal(calculatePaymentProgress(invoiceData[2]), 0);
+  assert.equal(calculatePaymentProgress({ amount: 500, paid: 750 }), 100);
+  assert.equal(calculatePaymentProgress({ amount: 0, paid: 0 }), 100);
+});
+
+test("renders an accessible payment meter for each invoice", () => {
+  const row = createInvoiceRow(invoiceData[1], new Date("2026-11-30T12:00:00"));
+
+  assert.match(row, /role="progressbar"/);
+  assert.match(row, /aria-label="Northstar Cafe INV-105 payment progress"/);
+  assert.match(row, /aria-valuenow="50"/);
+  assert.match(row, /style="width: 50%"/);
+});
 
 test("summarizes billed, collected, and outstanding values", () => {
   const summary = summarizeInvoices(invoiceData, new Date("2026-11-30T12:00:00"));

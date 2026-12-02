@@ -282,6 +282,31 @@ tbody tr:last-child td {
   background: var(--accent-soft);
 }
 
+.payment-progress {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 7rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-progress__track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e6e5df;
+}
+
+.payment-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
 .number {
   text-align: right;
   font-variant-numeric: tabular-nums;
