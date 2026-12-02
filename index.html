@@ -59,6 +59,16 @@
           <p id="invoice-count" class="count" aria-live="polite"></p>
         </div>
 
+        <div class="ledger-sort">
+          <label for="invoice-sort">Sort invoices</label>
+          <select id="invoice-sort">
+            <option value="due-date">Due date</option>
+            <option value="client">Client name</option>
+            <option value="balance-desc">Balance, highest first</option>
+            <option value="amount-desc">Invoice total, highest first</option>
+          </select>
+        </div>
+
         <div class="table-wrap">
           <table>
             <caption class="sr-only">Studio invoices, clients, projects, due dates, and balances</caption>
