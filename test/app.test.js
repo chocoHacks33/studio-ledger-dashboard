@@ -9,8 +9,19 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  sortInvoices
 } = require("../app.js");
+
+test("sorts invoices by useful criteria without mutating the ledger", () => {
+  const sample = [invoiceData[4], invoiceData[1], invoiceData[5]];
+
+  assert.deepEqual(sortInvoices(sample, "due-date").map((invoice) => invoice.id), ["INV-105", "INV-108", "INV-109"]);
+  assert.deepEqual(sortInvoices(sample, "client").map((invoice) => invoice.id), ["INV-109", "INV-105", "INV-108"]);
+  assert.deepEqual(sortInvoices(sample, "balance-desc").map((invoice) => invoice.id), ["INV-109", "INV-105", "INV-108"]);
+  assert.deepEqual(sortInvoices(sample, "amount-desc").map((invoice) => invoice.id), ["INV-109", "INV-105", "INV-108"]);
+  assert.deepEqual(sample.map((invoice) => invoice.id), ["INV-108", "INV-105", "INV-109"]);
+});
 
 test("summarizes billed, collected, and outstanding values", () => {
   const summary = summarizeInvoices(invoiceData, new Date("2026-11-30T12:00:00"));

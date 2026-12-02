@@ -47,18 +47,34 @@ function statusFor(invoice, today) {
   return isOverdue(invoice, today) ? "Overdue" : invoice.status;
 }
 
-function renderDashboard(invoices = invoiceData, today = new Date()) {
-  const summary = summarizeInvoices(invoices, today);
-  const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
+const invoiceSortOptions = {
+  "due-date": {
+    label: "due date",
+    compare: (a, b) => a.dueDate.localeCompare(b.dueDate)
+  },
+  client: {
+    label: "client name",
+    compare: (a, b) => a.client.localeCompare(b.client)
+  },
+  "balance-desc": {
+    label: "balance, highest first",
+    compare: (a, b) => (b.amount - b.paid) - (a.amount - a.paid)
+  },
+  "amount-desc": {
+    label: "invoice total, highest first",
+    compare: (a, b) => b.amount - a.amount
+  }
+};
 
-  document.querySelector("#billed-total").textContent = formatCurrency(summary.billed);
-  document.querySelector("#collected-total").textContent = formatCurrency(summary.collected);
-  document.querySelector("#outstanding-total").textContent = formatCurrency(summary.outstanding);
-  document.querySelector("#overdue-total").textContent = formatCurrency(summary.overdue);
-  document.querySelector("#collection-note").textContent = `${collectionRate}% of billed revenue`;
-  document.querySelector("#invoice-count").textContent = `${invoices.length} invoices`;
+function sortInvoices(invoices, criterion = "due-date") {
+  const option = invoiceSortOptions[criterion] || invoiceSortOptions["due-date"];
+  return [...invoices].sort((a, b) => option.compare(a, b) || a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id));
+}
 
-  document.querySelector("#invoice-rows").innerHTML = invoices.map((invoice) => {
+function renderInvoiceRows(invoices, today, criterion = "due-date") {
+  const option = invoiceSortOptions[criterion] || invoiceSortOptions["due-date"];
+  document.querySelector("#invoice-count").textContent = `${invoices.length} invoices · sorted by ${option.label}`;
+  document.querySelector("#invoice-rows").innerHTML = sortInvoices(invoices, criterion).map((invoice) => {
     const status = statusFor(invoice, today);
     const statusClass = status.toLowerCase().replaceAll(" ", "-");
     const balance = Math.max(invoice.amount - invoice.paid, 0);
@@ -76,8 +92,26 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
   }).join("");
 }
 
+function renderDashboard(invoices = invoiceData, today = new Date()) {
+  const summary = summarizeInvoices(invoices, today);
+  const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
+
+  document.querySelector("#billed-total").textContent = formatCurrency(summary.billed);
+  document.querySelector("#collected-total").textContent = formatCurrency(summary.collected);
+  document.querySelector("#outstanding-total").textContent = formatCurrency(summary.outstanding);
+  document.querySelector("#overdue-total").textContent = formatCurrency(summary.overdue);
+  document.querySelector("#collection-note").textContent = `${collectionRate}% of billed revenue`;
+  renderInvoiceRows(invoices, today);
+}
+
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => renderDashboard());
+  document.addEventListener("DOMContentLoaded", () => {
+    const today = new Date();
+    renderDashboard(invoiceData, today);
+    document.querySelector("#invoice-sort").addEventListener("change", (event) => {
+      renderInvoiceRows(invoiceData, today, event.target.value);
+    });
+  });
 }
 
 if (typeof module !== "undefined") {
@@ -87,6 +121,7 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
-    statusFor
+    statusFor,
+    sortInvoices
   };
 }
