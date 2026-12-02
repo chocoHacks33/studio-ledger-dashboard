@@ -9,8 +9,19 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  createInvoiceRow
 } = require("../app.js");
+
+test("invoice rows include labels for the responsive card layout", () => {
+  const row = createInvoiceRow(invoiceData[1], new Date("2026-11-30T12:00:00"));
+
+  for (const label of ["Invoice", "Client &amp; project", "Due", "Status", "Balance"]) {
+    assert.match(row, new RegExp(`data-label="${label}"`));
+  }
+  assert.match(row, /Northstar Cafe/);
+  assert.match(row, /Overdue/);
+});
 
 test("summarizes billed, collected, and outstanding values", () => {
   const summary = summarizeInvoices(invoiceData, new Date("2026-11-30T12:00:00"));
