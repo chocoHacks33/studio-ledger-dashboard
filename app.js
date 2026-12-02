@@ -47,6 +47,39 @@ function statusFor(invoice, today) {
   return isOverdue(invoice, today) ? "Overdue" : invoice.status;
 }
 
+function filterInvoices(invoices, query, today = new Date()) {
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+
+  if (!normalizedQuery) return [...invoices];
+
+  return invoices.filter((invoice) =>
+    [invoice.id, invoice.client, invoice.project, statusFor(invoice, today)]
+      .some((value) => value.toLocaleLowerCase().includes(normalizedQuery))
+  );
+}
+
+function renderInvoiceRows(invoices, today) {
+  document.querySelector("#invoice-count").textContent = `${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"}`;
+  document.querySelector("#invoice-rows").innerHTML = invoices.length
+    ? invoices.map((invoice) => {
+      const status = statusFor(invoice, today);
+      const statusClass = status.toLowerCase().replaceAll(" ", "-");
+      const balance = Math.max(invoice.amount - invoice.paid, 0);
+      return `
+        <tr>
+          <td><strong>${escapeHtml(invoice.id)}</strong></td>
+          <td>
+            <span class="client">${escapeHtml(invoice.client)}</span>
+            <span class="project">${escapeHtml(invoice.project)}</span>
+          </td>
+          <td><time class="due-date" datetime="${invoice.dueDate}">${localDate(invoice.dueDate).toLocaleDateString("en-SG", { day: "numeric", month: "short" })}</time></td>
+          <td><span class="status status--${statusClass}">${status}</span></td>
+          <td class="number">${formatCurrency(balance)}</td>
+        </tr>`;
+    }).join("")
+    : '<tr><td class="empty-state" colspan="5">No invoices match that search.</td></tr>';
+}
+
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
@@ -56,28 +89,17 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
   document.querySelector("#outstanding-total").textContent = formatCurrency(summary.outstanding);
   document.querySelector("#overdue-total").textContent = formatCurrency(summary.overdue);
   document.querySelector("#collection-note").textContent = `${collectionRate}% of billed revenue`;
-  document.querySelector("#invoice-count").textContent = `${invoices.length} invoices`;
-
-  document.querySelector("#invoice-rows").innerHTML = invoices.map((invoice) => {
-    const status = statusFor(invoice, today);
-    const statusClass = status.toLowerCase().replaceAll(" ", "-");
-    const balance = Math.max(invoice.amount - invoice.paid, 0);
-    return `
-      <tr>
-        <td><strong>${escapeHtml(invoice.id)}</strong></td>
-        <td>
-          <span class="client">${escapeHtml(invoice.client)}</span>
-          <span class="project">${escapeHtml(invoice.project)}</span>
-        </td>
-        <td><time class="due-date" datetime="${invoice.dueDate}">${localDate(invoice.dueDate).toLocaleDateString("en-SG", { day: "numeric", month: "short" })}</time></td>
-        <td><span class="status status--${statusClass}">${status}</span></td>
-        <td class="number">${formatCurrency(balance)}</td>
-      </tr>`;
-  }).join("");
+  renderInvoiceRows(invoices, today);
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => renderDashboard());
+  document.addEventListener("DOMContentLoaded", () => {
+    const today = new Date();
+    renderDashboard(invoiceData, today);
+    document.querySelector("#invoice-search").addEventListener("input", (event) => {
+      renderInvoiceRows(filterInvoices(invoiceData, event.target.value, today), today);
+    });
+  });
 }
 
 if (typeof module !== "undefined") {
@@ -87,6 +109,7 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
-    statusFor
+    statusFor,
+    filterInvoices
   };
 }

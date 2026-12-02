@@ -222,6 +222,33 @@ h2 {
   font-size: 0.85rem;
 }
 
+.ledger-search {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 36rem;
+  margin-bottom: 1.25rem;
+}
+
+.ledger-search label {
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.ledger-search input {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.empty-state {
+  padding-block: 2.5rem;
+  color: var(--muted);
+  text-align: center;
+}
+
 .table-wrap {
   overflow-x: auto;
 }

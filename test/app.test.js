@@ -9,8 +9,19 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  filterInvoices
 } = require("../app.js");
+
+test("searches invoice identifiers, client work, and computed status", () => {
+  const today = new Date("2026-11-30T12:00:00");
+
+  assert.deepEqual(filterInvoices(invoiceData, "juniper", today).map((invoice) => invoice.id), ["INV-104", "INV-107"]);
+  assert.deepEqual(filterInvoices(invoiceData, " PHOTOGRAPHY ", today).map((invoice) => invoice.id), ["INV-108"]);
+  assert.deepEqual(filterInvoices(invoiceData, "overdue", today).map((invoice) => invoice.id), ["INV-105"]);
+  assert.equal(filterInvoices(invoiceData, "missing", today).length, 0);
+  assert.notEqual(filterInvoices(invoiceData, "", today), invoiceData);
+});
 
 test("summarizes billed, collected, and outstanding values", () => {
   const summary = summarizeInvoices(invoiceData, new Date("2026-11-30T12:00:00"));
