@@ -9,8 +9,22 @@ const {
   isOverdue,
   summarizeInvoices,
   escapeHtml,
-  statusFor
+  statusFor,
+  printLedger
 } = require("../app.js");
+
+test("print action delegates to the browser print dialog", () => {
+  const previousWindow = global.window;
+  let printCalls = 0;
+  global.window = { print: () => { printCalls += 1; } };
+
+  try {
+    printLedger();
+    assert.equal(printCalls, 1);
+  } finally {
+    global.window = previousWindow;
+  }
+});
 
 test("summarizes billed, collected, and outstanding values", () => {
   const summary = summarizeInvoices(invoiceData, new Date("2026-11-30T12:00:00"));
@@ -50,4 +64,5 @@ test("page includes the summary and labelled invoice table hooks", () => {
   assert.match(html, /id="billed-total"/);
   assert.match(html, /id="invoice-rows"/);
   assert.match(html, /<caption class="sr-only">/);
+  assert.match(html, /id="print-ledger"/);
 });

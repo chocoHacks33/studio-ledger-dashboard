@@ -47,6 +47,10 @@ function statusFor(invoice, today) {
   return isOverdue(invoice, today) ? "Overdue" : invoice.status;
 }
 
+function printLedger() {
+  window.print();
+}
+
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
@@ -77,7 +81,10 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => renderDashboard());
+  document.addEventListener("DOMContentLoaded", () => {
+    renderDashboard();
+    document.querySelector("#print-ledger").addEventListener("click", printLedger);
+  });
 }
 
 if (typeof module !== "undefined") {
@@ -87,6 +94,7 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
-    statusFor
+    statusFor,
+    printLedger
   };
 }

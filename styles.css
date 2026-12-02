@@ -222,6 +222,27 @@ h2 {
   font-size: 0.85rem;
 }
 
+.ledger-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.print-button {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: 0.65rem;
+  background: var(--ink);
+  color: white;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.print-button:hover {
+  background: #2b3832;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -336,5 +357,102 @@ footer {
   th,
   td {
     padding-inline: 0.55rem;
+  }
+
+  .section-heading,
+  .ledger-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    min-width: 0;
+    background: white;
+    color: #111111;
+  }
+
+  .skip-link,
+  .site-header,
+  .hero-copy,
+  .print-button,
+  footer {
+    display: none;
+  }
+
+  main {
+    width: 100%;
+  }
+
+  .hero {
+    display: block;
+    padding-block: 0 1rem;
+    border-bottom: 2px solid #111111;
+  }
+
+  h1 {
+    max-width: none;
+    font-size: 2.2rem;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .metric-card,
+  .metric-card--ink,
+  .metric-card--alert,
+  .ledger {
+    min-height: 0;
+    border: 1px solid #999999;
+    background: white;
+    color: #111111;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .metric-card {
+    padding: 0.75rem;
+  }
+
+  .metric-card p,
+  .metric-card span,
+  .metric-card--ink p,
+  .metric-card--ink span {
+    color: #333333;
+  }
+
+  .metric-card strong {
+    font-size: 1.45rem;
+  }
+
+  .ledger {
+    margin-top: 1rem;
+    padding: 0.75rem;
+  }
+
+  .table-wrap {
+    overflow: visible;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.35rem;
+    border-color: #bbbbbb;
   }
 }
