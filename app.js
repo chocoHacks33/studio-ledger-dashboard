@@ -7,6 +7,18 @@ const invoiceData = Object.freeze([
   { id: "INV-109", client: "Harbor Arts", project: "New season identity", dueDate: "2027-01-08", amount: 7500, paid: 0, status: "Draft" }
 ]);
 
+function largestBalance(invoices) {
+  let largest = null;
+  for (const invoice of invoices) {
+    const balance = invoice.amount - invoice.paid;
+    if (invoice.status !== "Draft" && balance > (largest?.balance ?? 0)) {
+      largest = { id: invoice.id, balance };
+    }
+  }
+  return largest ? `Largest issued: ${largest.id} (${formatCurrency(largest.balance)})`
+    : "No open issued invoices";
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-SG", {
     style: "currency",
@@ -49,6 +61,7 @@ function statusFor(invoice, today) {
 
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
+  document.querySelector("#largestBalance").textContent = largestBalance(invoices);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
 
   document.querySelector("#billed-total").textContent = formatCurrency(summary.billed);
@@ -82,6 +95,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    largestBalance,
     invoiceData,
     formatCurrency,
     isOverdue,
