@@ -7,6 +7,17 @@ const invoiceData = Object.freeze([
   { id: "INV-109", client: "Harbor Arts", project: "New season identity", dueDate: "2027-01-08", amount: 7500, paid: 0, status: "Draft" }
 ]);
 
+function duePeriod(invoices) {
+  const dates = invoices.map(invoice => invoice.dueDate).sort();
+  if (!dates.length) return "No due dates";
+  const month = date => localDate(date).toLocaleDateString("en-SG", {
+    month: "short", year: "numeric"
+  });
+  const first = month(dates[0]);
+  const last = month(dates.at(-1));
+  return first === last ? first : `${first} – ${last}`;
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-SG", {
     style: "currency",
@@ -49,6 +60,7 @@ function statusFor(invoice, today) {
 
 function renderDashboard(invoices = invoiceData, today = new Date()) {
   const summary = summarizeInvoices(invoices, today);
+  document.querySelector(".period").textContent = duePeriod(invoices);
   const collectionRate = summary.billed === 0 ? 0 : Math.round((summary.collected / summary.billed) * 100);
 
   document.querySelector("#billed-total").textContent = formatCurrency(summary.billed);
@@ -69,7 +81,7 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
           <span class="client">${escapeHtml(invoice.client)}</span>
           <span class="project">${escapeHtml(invoice.project)}</span>
         </td>
-        <td><time class="due-date" datetime="${invoice.dueDate}">${localDate(invoice.dueDate).toLocaleDateString("en-SG", { day: "numeric", month: "short" })}</time></td>
+        <td><time class="due-date" datetime="${invoice.dueDate}">${localDate(invoice.dueDate).toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" })}</time></td>
         <td><span class="status status--${statusClass}">${status}</span></td>
         <td class="number">${formatCurrency(balance)}</td>
       </tr>`;
@@ -82,6 +94,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    duePeriod,
     invoiceData,
     formatCurrency,
     isOverdue,
