@@ -56,7 +56,7 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
   document.querySelector("#outstanding-total").textContent = formatCurrency(summary.outstanding);
   document.querySelector("#overdue-total").textContent = formatCurrency(summary.overdue);
   document.querySelector("#collection-note").textContent = `${collectionRate}% of billed revenue`;
-  document.querySelector("#invoice-count").textContent = `${invoices.length} invoices`;
+  document.querySelector("#invoice-count").textContent = `${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"}`;
 
   document.querySelector("#invoice-rows").innerHTML = invoices.map((invoice) => {
     const status = statusFor(invoice, today);
@@ -73,7 +73,7 @@ function renderDashboard(invoices = invoiceData, today = new Date()) {
         <td><span class="status status--${statusClass}">${status}</span></td>
         <td class="number">${formatCurrency(balance)}</td>
       </tr>`;
-  }).join("");
+  }).join("") || '<tr><td colspan="5">No invoices to display.</td></tr>';
 }
 
 if (typeof document !== "undefined") {
@@ -87,6 +87,7 @@ if (typeof module !== "undefined") {
     isOverdue,
     summarizeInvoices,
     escapeHtml,
+    renderDashboard,
     statusFor
   };
 }
