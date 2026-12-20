@@ -20,7 +20,9 @@ function localDate(dateString) {
 }
 
 function isOverdue(invoice, today = new Date()) {
-  return invoice.amount > invoice.paid && localDate(invoice.dueDate) < today;
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return invoice.status !== "Draft" && invoice.amount > invoice.paid &&
+    localDate(invoice.dueDate) < start;
 }
 
 function summarizeInvoices(invoices, today = new Date()) {
